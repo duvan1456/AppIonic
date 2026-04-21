@@ -1,0 +1,137 @@
+<ion-header [translucent]="true">
+    <ion-toolbar style="--background: #1a1a2e; --color: white;">
+      <ion-title style="color: white; font-weight: 700;">
+        Mi Lista de Tareas
+      </ion-title>
+      <ion-buttons slot="end">
+        <ion-button (click)="addCategory()">
+          <ion-icon 
+            name="pricetag" 
+            style="color: #e94560; font-size: 22px;">
+          </ion-icon>
+        </ion-button>
+        <ion-button (click)="addTask()">
+          <ion-icon 
+            name="add-circle" 
+            style="color: #e94560; font-size: 28px;">
+          </ion-icon>
+        </ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+  
+  <ion-content [fullscreen]="true" style="--background: #0f0f1a;">
+  
+    <!-- RESUMEN -->
+    <div class="summary-bar">
+      <div class="summary-item">
+        <span class="summary-num">{{ tasks.length }}</span>
+        <span class="summary-label">Total</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-num" style="color: #2ecc71;">
+          {{ tasks | completedCount }}
+        </span>
+        <span class="summary-label">Hechas</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-num" style="color: #e94560;">
+          {{ tasks.length - (tasks | completedCount) }}
+        </span>
+        <span class="summary-label">Pendientes</span>
+      </div>
+    </div>
+  
+    <!-- CATEGORÍAS -->
+    <div class="section-title">Categorías</div>
+    <div class="category-chips">
+      <div
+        class="cat-chip"
+        [class.active]="selectedCategoryId === null"
+        (click)="filterByCategory(null)">
+        Todas
+      </div>
+      <div
+        class="cat-chip"
+        *ngFor="let cat of categories"
+        [style.border-color]="cat.color"
+        [class.active]="selectedCategoryId === cat.id"
+        [style.background]="selectedCategoryId === cat.id ? cat.color : 'transparent'"
+        (click)="filterByCategory(cat.id)">
+        <span [style.color]="selectedCategoryId === cat.id ? 'white' : cat.color">
+          {{ cat.name }}
+        </span>
+        <ion-icon
+          name="pencil-outline"
+          class="chip-icon"
+          (click)="$event.stopPropagation(); editCategory(cat)">
+        </ion-icon>
+        <ion-icon
+          name="trash-outline"
+          class="chip-icon trash"
+          (click)="$event.stopPropagation(); deleteCategory(cat)">
+        </ion-icon>
+      </div>
+    </div>
+  
+    <!-- TAREAS -->
+    <div class="section-title">
+      Tareas
+      <span class="section-sub" *ngIf="selectedCategoryId">
+        — {{ getCategoryName(selectedCategoryId) }}
+      </span>
+    </div>
+  
+    <div class="task-list">
+      <div
+        class="task-card"
+        *ngFor="let task of tasks"
+        [class.task-done]="task.completed">
+  
+        <div class="task-check" (click)="toggleTask(task.id)">
+          <ion-icon
+            [name]="task.completed ? 'checkmark-circle' : 'ellipse-outline'"
+            [style.color]="task.completed ? '#2ecc71' : '#555'">
+          </ion-icon>
+        </div>
+  
+        <div class="task-info">
+          <span class="task-title">{{ task.title }}</span>
+          <span
+            class="task-badge"
+            *ngIf="task.categoryId"
+            [style.background]="getCategoryColor(task.categoryId)">
+            {{ getCategoryName(task.categoryId) }}
+          </span>
+        </div>
+  
+        <div class="task-actions">
+          <ion-icon
+            name="create-outline"
+            class="action-icon edit"
+            (click)="editTask(task)">
+          </ion-icon>
+          <ion-icon
+            name="trash-outline"
+            class="action-icon delete"
+            (click)="deleteTask(task.id)">
+          </ion-icon>
+        </div>
+  
+      </div>
+    </div>
+  
+    <div *ngIf="tasks.length === 0" class="empty-state">
+      <ion-icon name="clipboard-outline"></ion-icon>
+      <p>No hay tareas aquí</p>
+      <span>Toca + para agregar una</span>
+    </div>
+  
+    <!-- BOTÓN FLOTANTE AGREGAR -->
+    <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+      <ion-fab-button style="--background: #e94560;" (click)="addTask()">
+        <ion-icon name="add"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  
+  </ion-content>
